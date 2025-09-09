@@ -1662,8 +1662,8 @@ pageConfigurations:
         name: schoolStartDate
         customInputFragment: schoolStartDateInput
         validators:
-          - validation: MULTIPLE_DATES
-            errorMessageKey: general.validation.please-enter-the-date-in-this-format
+          - validation: SCHOOL_START_DATES
+            errorMessageKey: general.validation.please-enter-valid-school-start-date
         options:
           datasources:
             - pageName: schoolGrade
@@ -2589,34 +2589,50 @@ pageConfigurations:
           datasources:
             - pageName: personalInfo
             - groupName: household
-  - &workStatus
-    name: workStatus
-    pageTitle: work-status.title
+# workSituation page is no longer used. However, we keep def. for data-pipelines compatibility
+  - &workSituation
+    name: workSituation
+    pageTitle: work-situation.title
     headerKey:
-      defaultValue: work-status.in-the-last-60-days-did-anyone-in-your-household-do-any-of-these-things
+      defaultValue: work-situation.in-the-last-2-months-did-anyone-in-your-household-do-any-of-these-things
       conditionalValues:
-        - value: work-status.in-the-last-60-days-did-you-do-any-of-these-things
+        - value: work-situation.in-the-last-2-months-did-you-do-any-of-these-things
           condition: *livesAlone?
-    headerHelpMessageKey: work-status.check-all-that-apply
+    hasPrimaryButton: false
+    contextFragment: briefcaseContextFragment
+    inputs:
+      - name: hasWorkSituation
+        type: YES_NO
+        promptMessage:
+          promptMessageFragmentName: workSituationPrompt
+  - &workChanges
+    name: workChanges
+    pageTitle: work-changes.title
+    headerKey:
+      defaultValue: work-changes.in-the-last-60-days-did-anyone-in-your-household-do-any-of-these-things
+      conditionalValues:
+        - value: work-changes.in-the-last-60-days-did-you-do-any-of-these-things
+          condition: *livesAlone?
+    headerHelpMessageKey: work-changes.check-all-that-apply
     #hasPrimaryButton: true
     contextFragment: briefcaseContextFragment
     inputs:
-      - name: workStatus
+      - name: workChanges
         type: CHECKBOX
         validators:
           - validation: SELECT_AT_LEAST_ONE
-            errorMessageKey: work-status.make-sure-you-choose		
+            errorMessageKey: work-changes.make-sure-you-choose		
         options:
           selectableOptions:
             - value: STOP_WORK
-              messageKey: work-status.stop-working
+              messageKey: work-changes.stop-working
             - value: REFUSE_JOB
-              messageKey: work-status.refuse-a-job-offer
+              messageKey: work-changes.refuse-a-job-offer
             - value: FEWER_HOURS
-              messageKey: work-status.ask-to-work-fewer-hours
+              messageKey: work-changes.ask-to-work-fewer-hours
             - value: ON_STRIKE
-              messageKey: work-status.go-on-strike
-            - value: NONE
+              messageKey: work-changes.go-on-strike
+            - value: NONE_OF_THE_ABOVE
               messageKey: general.inputs.none-of-the-above
               isNone: true			  
   - &tribalNationMember
@@ -5981,16 +5997,16 @@ workflow:
               input: hasDisability
               value: "true"
             - *doesNotLiveAlone? 
-      - pageName: workStatus
+      - pageName: workChanges
   whoHasDisability:
     pageConfiguration: *whoHasDisability
     nextPages:
-      - pageName: workStatus
+      - pageName: workChanges
     skipCondition: *applicantDidNotChooseCERTAINPOPS?
     datasources:
       - pageName: choosePrograms
-  workStatus:
-    pageConfiguration: *workStatus
+  workChanges:
+    pageConfiguration: *workChanges
     skipCondition:
         logicalOperator: OR
         conditions:
@@ -6343,7 +6359,7 @@ workflow:
       - pageName: addHouseholdMembers
   jobRedirectPage:
     pageConfiguration: *jobRedirectPage
-    dataMissingRedirect: workStatus
+    dataMissingRedirect: workChanges
     nextPages:
       - pageName: jobBuilder
     datasources:
@@ -7494,7 +7510,7 @@ workflow:
       - pageName: choosePrograms
       - pageName: employmentStatus
       - pageName: homeExpenses
-      - pageName: workStatus
+      - pageName: workChanges
       - pageName: addHouseholdMembers
       - groupName: household
         pageName: householdMemberInfo
@@ -7509,7 +7525,7 @@ workflow:
       - pageName: choosePrograms
       - pageName: employmentStatus
       - pageName: homeExpenses
-      - pageName: workStatus
+      - pageName: workChanges
       - pageName: addHouseholdMembers
       - groupName: household
         pageName: householdMemberInfo
@@ -7525,7 +7541,7 @@ workflow:
       - pageName: choosePrograms
       - pageName: employmentStatus
       - pageName: homeExpenses
-      - pageName: workStatus
+      - pageName: workChanges
       - pageName: addHouseholdMembers
       - groupName: household
         pageName: householdMemberInfo
@@ -7540,7 +7556,7 @@ workflow:
       - pageName: choosePrograms
       - pageName: employmentStatus
       - pageName: homeExpenses
-      - pageName: workStatus
+      - pageName: workChanges
       - pageName: addHouseholdMembers
       - groupName: household
         pageName: householdMemberInfo
@@ -7564,7 +7580,7 @@ workflow:
       - pageName: choosePrograms
       - pageName: employmentStatus
       - pageName: homeExpenses
-      - pageName: workStatus
+      - pageName: workChanges
       - pageName: addHouseholdMembers
       - groupName: household
         pageName: householdMemberInfo
@@ -7579,7 +7595,7 @@ workflow:
       - pageName: choosePrograms
       - pageName: employmentStatus
       - pageName: homeExpenses
-      - pageName: workStatus
+      - pageName: workChanges
       - pageName: addHouseholdMembers
       - groupName: household
         pageName: householdMemberInfo
